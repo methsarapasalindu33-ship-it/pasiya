@@ -1,0 +1,18 @@
+{
+  "name": "PASIYA SENSI 3D - Gaming Optimizer",
+  "short_name": "PASIYA SENSI",
+  "description": "3D iOS Cyberpunk Gaming Optimizer & Aim Calibration Suite",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020206",
+  "theme_color": "#020206",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

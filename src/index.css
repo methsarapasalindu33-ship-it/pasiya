@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --color-hud-bg: #010103;
+  --color-hud-surface: #050508;
+  --color-hud-card: rgba(8, 8, 12, 0.7);
+  --color-hud-border: #1a1a24;
+  --color-hud-border-glow: rgba(255, 0, 60, 0.3);
+  --color-hud-red: #ff003c;
+  --color-hud-red-dim: #8a0020;
+  --color-hud-cyan: #00f0ff;
+  --color-hud-neon: #00ff66;
+  --color-hud-gold: #fcee0a;
+  --color-hud-text: #f0f0f5;
+  --color-hud-text-dim: #888899;
+  --font-mono: 'Space Mono', monospace;
+  --font-display: 'Rajdhani', sans-serif;
+}
+
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+@keyframes glitch {
+  0% { clip-path: inset(80% -6px 0 0); transform: translate(-2px, 2px); }
+  20% { clip-path: inset(10% -6px 85% 0); transform: translate(2px, -2px); }
+  40% { clip-path: inset(50% -6px 30% 0); transform: translate(-2px, 2px); }
+  60% { clip-path: inset(20% -6px 60% 0); transform: translate(2px, -2px); }
+  80% { clip-path: inset(90% -6px 5% 0); transform: translate(-2px, 2px); }
+  100% { clip-path: inset(0% -6px 0 0); transform: translate(0); }
+}
+
+@keyframes hud-pulse {
+  0% { opacity: 0.8; box-shadow: 0 0 10px rgba(255,0,60,0.2); }
+  50% { opacity: 1; box-shadow: 0 0 20px rgba(255,0,60,0.6), inset 0 0 10px rgba(255,0,60,0.4); }
+  100% { opacity: 0.8; box-shadow: 0 0 10px rgba(255,0,60,0.2); }
+}
+
+@keyframes spin-slow {
+  100% { transform: rotate(360deg); }
+}
+
+@keyframes spin-reverse {
+  100% { transform: rotate(-360deg); }
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  background-color: #010103;
+  overscroll-behavior: none;
+}
+
+body {
+  color: #f0f0f5;
+  font-family: 'Rajdhani', sans-serif;
+  background-image:
+    linear-gradient(rgba(26, 26, 36, 0.3) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(26, 26, 36, 0.3) 1px, transparent 1px);
+  background-size: 30px 30px;
+  background-position: center center;
+}
+
+/* Optional CRT Overlay Effect */
+.crt-enabled::after {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  right: 0;
+  background:
+    linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%),
+    linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 45;
+  background-size: 100% 2px, 3px 100%;
+  pointer-events: none;
+}
+
+::-webkit-scrollbar { width: 0; display: none; }
+
+/* iOS Safe Area Support */
+.safe-top {
+  padding-top: max(env(safe-area-inset-top), 12px);
+}
+
+.safe-bottom {
+  padding-bottom: max(env(safe-area-inset-bottom), 8px);
+}
+
+/* 3D Spatial Perspective */
+.scene-3d {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+/* Exact Cyberpunk Clip Paths */
+.clip-chamfer {
+  clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+}
+
+.clip-chamfer-reverse {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+
+.clip-button {
+  clip-path: polygon(15px 0, 100% 0, 100% calc(100% - 15px), calc(100% - 15px) 100%, 0 100%, 0 15px);
+}
+
+/* Cyber Button Hover (exact original offset red backing) */
+.cyber-btn {
+  position: relative;
+  transition: all 0.2s;
+}
+.cyber-btn::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: #ff003c;
+  z-index: -1;
+  transform: translate(4px, 4px);
+  transition: transform 0.2s;
+}
+.cyber-btn:active::before {
+  transform: translate(0, 0);
+}
+
+/* Exact Sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 2px;
+  background: #1a1a24;
+  outline: none;
+  position: relative;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 24px;
+  background: #ff003c;
+  cursor: pointer;
+  border-left: 2px solid #fff;
+  border-right: 2px solid #fff;
+  box-shadow: 0 0 10px #ff003c;
+  clip-path: polygon(20% 0%, 80% 0%, 100% 20%, 100% 80%, 80% 100%, 20% 100%, 0% 80%, 0% 20%);
+}
+
+/* Exact HUD Panel with Red Corner Brackets */
+.hud-panel {
+  background: rgba(5, 5, 8, 0.85);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid #1a1a24;
+  position: relative;
+}
+
+.hud-panel::after {
+  content: '';
+  position: absolute;
+  top: -1px; left: -1px;
+  width: 10px; height: 10px;
+  border-top: 2px solid #ff003c;
+  border-left: 2px solid #ff003c;
+  pointer-events: none;
+}
+
+.hud-panel::before {
+  content: '';
+  position: absolute;
+  bottom: -1px; right: -1px;
+  width: 10px; height: 10px;
+  border-bottom: 2px solid #ff003c;
+  border-right: 2px solid #ff003c;
+  pointer-events: none;
+}
+
+/* Glitch text effect on hover */
+.hover-glitch:hover {
+  animation: glitch 0.2s cubic-bezier(.25, .46, .45, .94) both infinite;
+  color: #00f0ff;
+  text-shadow: 2px 0 #ff003c, -2px 0 #00f0ff;
+}
