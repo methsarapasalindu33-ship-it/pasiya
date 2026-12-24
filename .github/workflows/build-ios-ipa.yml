@@ -1,0 +1,76 @@
+name: Build iOS IPA (PASIYA SENSI)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-ipa:
+    name: Build Unsigned iOS .ipa
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build web bundle
+        run: npm run build
+
+      - name: Sync Capacitor iOS project
+        run: npx cap sync ios
+
+      - name: Ensure CocoaPods installed
+        working-directory: ios/App
+        run: pod install
+
+      - name: Build Release .app with Xcode (Unsigned)
+        working-directory: ios/App
+        run: |
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            DEVELOPMENT_TEAM="" \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            clean build
+
+      - name: Package .ipa
+        working-directory: ios/App
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/App.app
+          zip -qry ../../PASIYA-SENSI-3D.ipa Payload
+          ls -lh ../../PASIYA-SENSI-3D.ipa
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PASIYA-SENSI-3D-ipa
+          path: PASIYA-SENSI-3D.ipa
+
+      - name: Publish Public GitHub Release with Direct IPA Link
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: PASIYA SENSI 3D v1.0.${{ github.run_number }}
+          make_latest: true
+          body: |
+            ### PASIYA SENSI 3D — iOS Build
+            Download `PASIYA-SENSI-3D.ipa` below and install on your iPhone using **Sideloadly**, **AltStore**, **SideStore**, **ESign**, or **TrollStore**.
+          files: PASIYA-SENSI-3D.ipa
